@@ -20,6 +20,7 @@ public sealed class DonHangMH : ManHinh
     private readonly HenGio _hen = new();
     private readonly Button _xacNhan, _tuChoi, _giao, _hoanTat, _huy, _duyetHuy, _tuChoiHuy, _pdf;
     private List<DonDatHangDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
     private string? _chonSau;
     private bool _dangNap;
 
@@ -51,14 +52,14 @@ public sealed class DonHangMH : ManHinh
         });
 
         _luoi.Them("Mã đơn", d => d.MaDon, 78).Them("Mã KH", d => d.MaKh ?? "Vãng lai", 72, mau: d => d.MaKh == null ? GiaoDien.ChuPhu : null)
-            .Them("Mã HĐ", d => d.MaHoaDon, 78).Ngay("Ngày đặt", d => d.NgayDat, 118, coGio: true)
+            .Them("Mã HĐ", d => d.MaHoaDon, 78).Tien("Tổng tiền", d => d.TongTien, 105).Ngay("Ngày đặt", d => d.NgayDat, 118, coGio: true)
             .Them("Khách hàng", d => d.TenKhachHang, 150, fill: true).Them("SĐT nhận", d => d.SdtNhan, 100)
             .TrangThai("Nguồn", d => d.Nguon, Nhan.NguonDon, 80).Them("Thanh toán", d => Nhan.Ten(Nhan.PhuongThuc, d.PhuongThucTt), 105)
-            .Tien("Tổng tiền", d => d.TongTien, 105).TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDon, 105)
+            .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDon, 105)
             .TrangThai("Xin hủy", d => d.YeuCauHuy, Nhan.YeuCauHuy, 105)
             .TrangThai("Hoàn tiền", d => d.TrangThaiHoanTien, Nhan.TrangThaiHoanTien, 105);
-        _dong.Them("Mã SP", c => c.MaSp, 70).Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 200, fill: true)
-            .So("SL", c => c.SoLuong, 45).Tien("Đơn giá", c => c.DonGia, 95).Tien("Thành tiền", c => c.ThanhTien, 105);
+        _dong.Them("Mã SP", c => c.MaSp, 70).Tien("Đơn giá", c => c.DonGia, 95).Tien("Thành tiền", c => c.ThanhTien, 105)
+            .So("SL", c => c.SoLuong, 45).Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 200, fill: true);
         _chiTiet = new KhungChiTiet("Chi tiết đơn", _dong.Grid, "Sản phẩm trong đơn");
         _chiTiet.ThemVaoThongTin(_ruiRo);
 
@@ -249,6 +250,7 @@ public sealed class HoaDonMH : ManHinh
     private readonly HenGio _hen = new();
     private readonly Button _huy, _doiTra;
     private List<HoaDonDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
     private string? _chonSau;
 
     public override Control OTim => _tim.O;
@@ -275,16 +277,18 @@ public sealed class HoaDonMH : ManHinh
         foreach (var n in new[] { _tu, _den }) n.ValueChanged += (_, _) => Loc();
         _trangThai.SelectedIndexChanged += (_, _) => Loc();
 
+        // Thu tu cot: cac ma (HD, don, KH, NV) -> Tong tien -> Voucher -> Giam gia -> phan con lai
         _luoi.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã đơn", h => h.MaDon ?? "Tại quầy", 80, mau: h => h.MaDon == null ? GiaoDien.ChuPhu : null)
             .Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null).Them("Mã NV", h => h.MaNv, 70)
+            .Tien("Tổng tiền", h => h.TongTien, 105).Them("Voucher", h => h.MaVoucher ?? "", 95).Tien("Giảm giá", h => h.TienGiam, 90)
             .Ngay("Ngày lập", h => h.NgayLap, 90)
             .Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 150, fill: true, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
             .Them("Nhân viên", h => h.TenNhanVien, 130)
-            .Them("Thanh toán", h => Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), 105).Tien("Giảm", h => h.TienGiam, 85)
-            .Tien("Tổng tiền", h => h.TongTien, 105).TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
+            .Them("Thanh toán", h => Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), 105)
+            .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
         _luoi.MoDong += _ => InPdf();
-        _dong.Them("Mã SP", c => c.MaSp, 70).Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 200, fill: true)
-            .So("SL", c => c.SoLuong, 45).Tien("Đơn giá bán", c => c.DonGiaBan, 100).Tien("Thành tiền", c => c.ThanhTien, 105);
+        _dong.Them("Mã SP", c => c.MaSp, 70).Tien("Đơn giá bán", c => c.DonGiaBan, 100).Tien("Thành tiền", c => c.ThanhTien, 105)
+            .So("SL", c => c.SoLuong, 45).Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 200, fill: true);
         _chiTiet = new KhungChiTiet("Chi tiết hóa đơn", _dong.Grid, "Các dòng hàng (sub)");
 
         var trai = new Panel { Dock = DockStyle.Fill };
@@ -358,6 +362,7 @@ public sealed class HoaDonMH : ManHinh
             ("Nhân viên lập", $"{h.MaNv} - {h.TenNhanVien}", null), ("Nguồn", h.MaDon == null ? "Bán tại quầy" : $"Đơn online {h.MaDon}", null),
             ("Thanh toán", Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), null),
             ("Khuyến mãi", h.MaKm == null ? "Không" : $"{h.MaKm} {h.TenKm} · giảm {GiaoDien.Tien(h.TienGiam)}", null),
+            ("Voucher", h.MaVoucher ?? "Không", null),
             ("Tổng tiền", GiaoDien.Tien(h.TongTien), null),
             ("Trạng thái", Nhan.Ten(Nhan.TrangThaiHoaDon, h.TrangThai), Nhan.Mau(Nhan.TrangThaiHoaDon, h.TrangThai)));
         var ma = h.MaHoaDon;
@@ -431,9 +436,10 @@ public sealed class DoiTraMH : ManHinh
         loc.Controls.AddRange(new Control[] { GiaoDien.Nhan("Trạng thái"), _trangThai });
         _trangThai.SelectedIndexChanged += (_, _) => { if (!_dangNap) LamMoi(); };
 
-        _luoi.Them("Mã phiếu", d => d.MaDoiTra, 85).Them("Mã HĐ", d => d.MaHoaDon, 80).Ngay("Ngày", d => d.NgayDoiTra)
+        _luoi.Them("Mã phiếu", d => d.MaDoiTra, 85).Them("Mã HĐ", d => d.MaHoaDon, 80).Tien("Tiền hoàn", d => d.TienHoan, 100)
+            .Ngay("Ngày", d => d.NgayDoiTra)
             .Them("Khách hàng", d => d.TenKhachHang ?? "Khách vãng lai", 150, fill: true).Them("Loại", d => Nhan.Ten(Nhan.LoaiDoiTra, d.Loai), 110)
-            .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDoiTra, 100).Tien("Tiền hoàn", d => d.TienHoan, 100)
+            .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDoiTra, 100)
             .Them("Nhân viên", d => d.TenNhanVien, 130);
         _dong.Them("Mã SP", c => c.MaSp, 70).Them("Sản phẩm", c => c.TenSp, 180, fill: true).So("SL", c => c.SoLuong, 45)
             .Them("Đổi sang", c => c.MaSpDoi == null ? "" : $"{c.MaSpDoi} {c.TenSpDoi}", 170);
@@ -528,7 +534,7 @@ public sealed class HoanTienMH : ManHinh
         loc.Controls.AddRange(new Control[] { GiaoDien.Nhan("Trạng thái"), _trangThai, _tong });
         _trangThai.SelectedIndexChanged += (_, _) => { if (!_dangNap) LamMoi(); };
         _luoi.Them("Mã phiếu", h => h.MaHoanTien, 85).Them("Mã đơn", h => h.MaDon, 80).Them("Mã HĐ", h => h.MaHoaDon, 80)
-            .Them("Khách hàng", h => h.TenKhachHang, 150, fill: true).Them("SĐT", h => h.SdtNhan, 100).Tien("Số tiền", h => h.SoTien, 110)
+            .Tien("Số tiền", h => h.SoTien, 110).Them("Khách hàng", h => h.TenKhachHang, 150, fill: true).Them("SĐT", h => h.SdtNhan, 100)
             .Them("Phương thức", h => Nhan.Ten(Nhan.PhuongThuc, h.PhuongThuc), 120)
             .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoanTien, 110).Ngay("Ngày tạo", h => h.NgayTao, 120, coGio: true)
             .Ngay("Ngày hoàn", h => h.NgayHoan, 120, coGio: true).Them("Người hoàn", h => h.TenNhanVien, 120).Them("Ghi chú", h => h.GhiChu, 220);

@@ -1,6 +1,6 @@
 import { APIRequestContext, APIResponse, expect, request } from '@playwright/test';
 
-export const BASE = process.env.API_URL ?? 'http://localhost:5212';
+export const BASE = process.env.API_URL ?? 'http://localhost:5213';
 export const MAT_KHAU = '123456';
 
 // Hau to duy nhat moi lan chay, de chay lai nhieu lan tren cung CSDL khong bi trung ten / email / SDT
@@ -34,6 +34,8 @@ export async function ctxCho(ten: string, noi: Noi): Promise<APIRequestContext> 
 }
 
 export const admin = () => ctxCho('quanly', 'web-staff');
+// ADMIN co chuc vu "Giám đốc": rieng nguoi nay xem duoc bao cao 5e (theo san pham x quy)
+export const giamDoc = () => ctxCho('giamdoc', 'web-staff');
 export const nhanVien = () => ctxCho('thungan1', 'web-staff');
 // Theo chuc vu (backend chan tung API theo nhom quyen): thu ngan = ban tai quay, banhangonline = don online, thukho = kho
 export const banOnline = () => ctxCho('banhangonline', 'web-staff');
